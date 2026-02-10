@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¿Quieres ser mi San Valentín?</title>
+  <style>
+    :root{
+      --bg: #fff7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --pink: #ff4d8d;
+      --pink2:#ff7aa8;
+      --shadow: 0 18px 50px rgba(17,24,39,.10);
+      --radius: 22px;
+    }
+
+    *{ box-sizing: border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      display:grid;
+      place-items:center;
+      padding: 24px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(255,77,141,.16), transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, rgba(255,122,168,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg), #ffffff);
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(560px, 100%);
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(17,24,39,.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 22px;
+      text-align:center;
+      position:relative;
+    }
+
+    .kicker{
+      display:inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,77,141,.10);
+      border: 1px solid rgba(255,77,141,.18);
+      color: #b42357;
+      font-weight: 650;
+      font-size: 13px;
+      user-select:none;
+    }
+
+    h1{
+      margin: 14px 0 6px;
+      font-size: clamp(26px, 4.4vw, 38px);
+      letter-spacing: -0.6px;
+      line-height:1.1;
+    }
+    p{
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height:1.55;
+      font-size: 15.5px;
+    }
+
+    .msg{
+      min-height: 22px;
+      font-size: 14px;
+      color: rgba(107,114,128,.95);
+      margin: 10px 0 0;
+      user-select:none;
+    }
+
+    .actions{
+      display:flex;
+      justify-content:center;
+      gap: 12px;
+      flex-wrap:wrap;
+      margin-top: 14px;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      letter-spacing:.2px;
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease, width .12s ease, height .12s ease;
+      user-select:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-width: 110px;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+
+    .yes{
+      background: linear-gradient(180deg, var(--pink), var(--pink2));
+      color:white;
+      box-shadow: 0 12px 28px rgba(255,77,141,.28);
+    }
+    .yes:hover{ filter: brightness(1.03); transform: translateY(-1px); }
+
+    .no{
+      background: rgba(17,24,39,.04);
+      color: rgba(17,24,39,.70);
+      border: 1px solid rgba(17,24,39,.10);
+      box-shadow: 0 10px 24px rgba(17,24,39,.06);
+    }
+
+    /* Footer fuera del recuadro */
+    .footer-love{
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: rgba(17,24,39,.65);
+      text-align: center;
+      line-height: 1.6;
+      user-select: none;
+    }
+    .footer-love::before{
+      display:block;
+      margin-bottom: 6px;
+      opacity: .8;
+    }
+
+    /* Pantallas */
+    .hidden{ display:none; }
+
+    /* Countdown */
+    .countdown{
+      display:grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .timer{
+      display:flex;
+      justify-content:center;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-top: 6px;
+    }
+    .unit{
+      min-width: 110px;
+      padding: 12px 12px;
+      border-radius: 18px;
+      background: rgba(255,77,141,.08);
+      border: 1px solid rgba(255,77,141,.14);
+    }
+    .num{
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: #b42357;
+      line-height: 1.1;
+    }
+    .label{
+      font-size: 12px;
+      color: rgba(107,114,128,.95);
+      margin-top: 4px;
+    }
+    .tiny{
+      margin-top: 6px;
+      font-size: 13px;
+      color: rgba(107,114,128,.95);
+    }
+
+    /* Modal */
+    .overlay{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 22px;
+      background: rgba(17,24,39,.55);
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width:min(520px, 100%);
+      background: rgba(255,255,255,.96);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,.35);
+      box-shadow: 0 28px 80px rgba(0,0,0,.28);
+      padding: 20px 18px 18px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .modal h2{
+      margin: 6px 0 8px;
+      font-size: 24px;
+      letter-spacing:-.3px;
+    }
+    .modal p{
+      margin:0;
+      color:#374151;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .close{
+      margin-top: 14px;
+      background: rgba(17,24,39,.06);
+      color: #111827;
+      border: 1px solid rgba(17,24,39,.10);
+      box-shadow:none;
+      padding: 10px 14px;
+      min-width:auto;
+    }
+
+    /* Confetti */
+    .confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .confetti i{
+      position:absolute;
+      width: 9px; height: 14px;
+      border-radius: 4px;
+      opacity:.95;
+      animation: fall linear forwards;
+      transform: rotate(0deg);
+    }
+    @keyframes fall{
+      from{ transform: translateY(-10vh) rotate(0deg); opacity:0; }
+      8%{ opacity:1; }
+      to{ transform: translateY(120vh) rotate(680deg); opacity:0; }
+    }
+
+    @media (max-width: 420px){
+      button{ width:100%; }
+      .unit{ min-width: 140px; }
+    }
+
+    .question{
+    margin-top: 8px;
+    font-size: clamp(24px, 4vw, 34px);
+    color: rgba(17,24,39,.95);
+    font-weight: 800;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+
+  <!-- Pantalla 1: Pregunta -->
+  <main class="card" id="card">
+    <span class="kicker">💌</span>
+    <h1>Holaaa pequeñita linda!</h1>
+    <p><b>Te tengo una pregunta...</b></p>
+    <h1 class="question">¿Quieres ser mi San Valentín?</h1>
+
+    <div class="actions">
+      <button class="yes" id="yesBtn">SÍ💗</button>
+      <button class="no" id="noBtn">NO💔</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="footer-love">
+    De: Gustavo
+    <div class="footer-love">
+    Para: Selene
+    </div>
+  
+  </main>
+
+  <!-- Pantalla 2: Countdown (solo después del “sí”) -->
+  <main class="card hidden" id="countdownCard">
+    <span class="kicker">💞</span>
+    <h1>Cuenta regresiva para el 14 de febrero</h1>
+    <p class="tiny" id="targetText"></p>
+
+    <div class="timer" aria-live="polite">
+      <div class="unit"><div class="num" id="d">--</div><div class="label">Días</div></div>
+      <div class="unit"><div class="num" id="h">--</div><div class="label">Horas</div></div>
+      <div class="unit"><div class="num" id="m">--</div><div class="label">Minutos</div></div>
+      <div class="unit"><div class="num" id="s">--</div><div class="label">Segundos</div></div>
+    </div>
+
+    <div class="msg" id="countdownMsg">Ya quiero verte!!!</div>
+  </main>
+
+  <div class="footer-love">
+    Hecho con un poco de chat 💻 y mucho amor!
+  </div>
+
+  <!-- Modal de confirmación -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="kicker">🎉</div>
+      <h2>¡Yeeeei! 🥰</h2>
+      <p><b>Nuestro primer San Valentín siendo noviecitos, gracias por darme la oportunidad!</b> 💞</p>
+      <button class="close" id="closeBtn">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const msg = document.getElementById('msg');
+
+    const card = document.getElementById('card');
+    const countdownCard = document.getElementById('countdownCard');
+
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+
+    const confettiWrap = document.getElementById('confetti');
+
+    const plead = [
+      "¿Estás segura? 😳",
+      "¿Segurísima?",
+      "Por favorrr pequeñita 🥺",
+      "Ándale di que sí 😭",
+      "Última oportunidad… 😶‍🌫️",
+      "Ok pero piénsalo tantito 😌",
+      "Te lo juro será bonito 💘"
+    ];
+
+    let noClicks = 0;
+    let yesScale = 1;
+    let noScale = 1;
+
+    function setScale(el, s){
+      el.style.transform = `scale(${s})`;
+    }
+
+    function confettiBurst(count = 160){
+      const colors = ["#ff4d8d","#ff7aa8","#ffd1e3","#c77dff","#7dd3fc","#34d399","#fde68a"];
+      for(let i=0; i<count; i++){
+        const piece = document.createElement('i');
+        const left = Math.random() * 100; // vw
+        const dur = 2.8 + Math.random() * 2.6;
+        const delay = Math.random() * 0.35;
+        const w = 6 + Math.random() * 8;
+        const h = 10 + Math.random() * 14;
+
+        piece.style.left = left + 'vw';
+        piece.style.top = (-10 - Math.random()*20) + 'vh';
+        piece.style.width = w + 'px';
+        piece.style.height = h + 'px';
+        piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+        piece.style.animationDuration = dur + 's';
+        piece.style.animationDelay = delay + 's';
+
+        confettiWrap.appendChild(piece);
+        setTimeout(()=>piece.remove(), (dur + delay) * 1000);
+      }
+    }
+
+    function handleNo(){
+      noClicks++;
+      msg.textContent = plead[(noClicks - 1) % plead.length];
+
+      noScale = Math.max(0.35, 1 - noClicks * 0.10);
+      setScale(noBtn, noScale);
+
+      yesScale = Math.min(1.9, 1 + noClicks * 0.10);
+      setScale(yesBtn, yesScale);
+
+      if(noScale <= 0.45){
+        msg.textContent = "Ya ni se ve el 'NO', ya di que sííí";
+      }
+    }
+
+    // Countdown
+    let timerId = null;
+    const dEl = document.getElementById('d');
+    const hEl = document.getElementById('h');
+    const mEl = document.getElementById('m');
+    const sEl = document.getElementById('s');
+    const targetText = document.getElementById('targetText');
+    const countdownMsg = document.getElementById('countdownMsg');
+
+    function pad2(n){ return String(n).padStart(2,'0'); }
+
+    function nextFeb14Local(){
+      const now = new Date();
+      const y = now.getFullYear();
+      const targetThisYear = new Date(y, 1, 14, 0, 0, 0); // Feb = 1
+      if(now <= targetThisYear) return targetThisYear;
+      return new Date(y + 1, 1, 14, 0, 0, 0);
+    }
+
+    function updateCountdown(){
+      const now = new Date();
+      const target = nextFeb14Local();
+      const diff = target - now;
+
+      const pretty = target.toLocaleDateString('es-MX', { year:'numeric', month:'long', day:'numeric' });
+      targetText.textContent = "Faltan exactamente para el " + pretty;
+
+      if(diff <= 0){
+        dEl.textContent = "0";
+        hEl.textContent = "00";
+        mEl.textContent = "00";
+        sEl.textContent = "00";
+        countdownMsg.textContent = "¡Hoy es el día!";
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / (3600*24));
+      const hours = Math.floor((totalSeconds % (3600*24)) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+
+      dEl.textContent = String(days);
+      hEl.textContent = pad2(hours);
+      mEl.textContent = pad2(mins);
+      sEl.textContent = pad2(secs);
+    }
+
+    function showCountdown(){
+      // Oculta la pantalla 1 para que NO regrese
+      card.classList.add('hidden');
+      countdownCard.classList.remove('hidden');
+
+      // Arranca o reinicia el timer
+      if(timerId) clearInterval(timerId);
+      updateCountdown();
+      timerId = setInterval(updateCountdown, 1000);
+    }
+
+    function markAccepted(){
+      try{ localStorage.setItem('sv_accepted', '1'); }catch{}
+    }
+
+    function alreadyAccepted(){
+      try{ return localStorage.getItem('sv_accepted') === '1'; }catch{ return false; }
+    }
+
+    // Mejor UX móvil: impedir click accidental al encoger
+    noBtn.addEventListener('click', (e)=>{ e.preventDefault(); handleNo(); });
+    noBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); handleNo(); }, {passive:false});
+
+    yesBtn.addEventListener('click', ()=>{
+      overlay.classList.add('show');
+      msg.textContent = "";
+      confettiBurst(180);
+      markAccepted();
+    });
+
+    closeBtn.addEventListener('click', ()=>{
+      overlay.classList.remove('show');
+      showCountdown();
+    });
+
+    overlay.addEventListener('click', (e)=>{
+      if(e.target === overlay){
+        overlay.classList.remove('show');
+        showCountdown();
+      }
+    });
+
+    // Si ya aceptó antes (por ejemplo recarga), ir directo al contador
+    if(alreadyAccepted()){
+      showCountdown();
+    }
+  </script>
+</body>
+</html>
